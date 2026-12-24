@@ -1,0 +1,50 @@
+diff --git a/drivers/usb/phy/phy-msm-ssusb-qmp.c b/drivers/usb/phy/phy-msm-ssusb-qmp.c
+--- a/drivers/usb/phy/phy-msm-ssusb-qmp.c
++++ b/drivers/usb/phy/phy-msm-ssusb-qmp.c
+@@ -573,9 +573,16 @@ static int msm_ssphy_qmp_init(struct usb_phy *uphy)
+ 		goto fail;
+ 	}
+ 
+-	/* Update the xiaomi modified PHY QMP registers */
+-	msm_ssphy_xiaomi_update_write(uphy);
+-	msm_ssphy_xiaomi_update_read(uphy);
++	/*
++	 * These Xiaomi overrides target USB3_DP_* registers in the DP-combo
++	 * PHY's 0x3000 MMIO window.  The secondary USB3-only PHY exposes only
++	 * 0x1000 bytes, so applying the same offsets there accesses unmapped
++	 * memory and oopses in this init path.
++	 */
++	if (phy->phy.type == USB_PHY_TYPE_USB3_AND_DP) {
++		msm_ssphy_xiaomi_update_write(uphy);
++		msm_ssphy_xiaomi_update_read(uphy);
++	}
+ 
+ 	/* perform software reset of PHY common logic */
+ 	if (phy->phy.type == USB_PHY_TYPE_USB3_AND_DP &&
+diff --git a/drivers/usb/host/xhci-plat.c b/drivers/usb/host/xhci-plat.c
+--- a/drivers/usb/host/xhci-plat.c
++++ b/drivers/usb/host/xhci-plat.c
+@@ -448,6 +448,10 @@ static int __maybe_unused xhci_plat_suspend(struct device *dev)
+ 		return 0;
+ 	}
+ 
++	/* Runtime suspend may have gated the clocks needed for port accesses. */
++	if (pm_runtime_suspended(dev))
++		return 0;
++
+ 	dev_dbg(dev, "xhci-plat PM suspend\n");
+ 
+ 	/* Disable wakeup capability */
+@@ -469,6 +473,12 @@ static int __maybe_unused xhci_plat_resume(struct device *dev)
+ 		return 0;
+ 	}
+ 
++	/* Suspend rollback may run before the parent has restored its clocks. */
++	if (pm_runtime_suspended(dev)) {
++		ret = pm_runtime_resume(dev);
++		return ret < 0 ? ret : 0;
++	}
++
+ 	dev_dbg(dev, "xhci-plat PM resume\n");
+ 
+ 	ret = xhci_priv_resume_quirk(hcd);
