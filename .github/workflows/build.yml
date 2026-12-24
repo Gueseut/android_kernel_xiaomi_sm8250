@@ -14,6 +14,7 @@ on:
         options:
           - alioth
           - lmi
+          - enuma
       ksu:
         description: 'Enable KernelSU (HyperSU)'
         required: true
@@ -139,6 +140,13 @@ jobs:
           echo '#!/bin/sh' > scripts/setlocalversion
           echo 'echo ""' >> scripts/setlocalversion
           chmod +x scripts/setlocalversion
+
+      - name: Apply reboot fix (PR #61 + PR #62, enuma USB PHY / xHCI PM)
+        run: |
+          git apply -v .github/patches/reboot_fix_pr61_pr62.patch
+          git diff --stat
+          grep -n "USB_PHY_TYPE_USB3_AND_DP" drivers/usb/phy/phy-msm-ssusb-qmp.c | head -5
+          grep -n "pm_runtime_suspended(dev)" drivers/usb/host/xhci-plat.c | head -5
 
       - name: Run Build Script
         run: |
