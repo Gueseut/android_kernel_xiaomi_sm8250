@@ -153,7 +153,7 @@ configure_droidspaces_non_gki() {
         IP_NF_TARGET_MASQUERADE
         NETFILTER_XT_TARGET_TCPMSS NETFILTER_XT_MATCH_ADDRTYPE
         NF_CT_NETLINK NF_NAT_REDIRECT
-        NF_NAT_IPV6 IP6_NF_NAT IP6_NF_TARGET_MASQUERADE
+        NF_NAT_IPV6
         IP_ADVANCED_ROUTER IP_MULTIPLE_TABLES
     )
 
@@ -207,8 +207,7 @@ configure_droidspaces_non_gki() {
         -e NF_NAT_IPV6 \
         -e IP6_NF_IPTABLES \
         -e IP6_NF_FILTER \
-        -e IP6_NF_NAT \
-        -e IP6_NF_TARGET_MASQUERADE \
+        -d IP6_NF_NAT \
         -e IP_ADVANCED_ROUTER \
         -e IP_MULTIPLE_TABLES \
         -e NF_CONNTRACK_IPV4 \
@@ -429,8 +428,7 @@ build_target() {
         -e MACVLAN \
         -e NF_NAT_IPV6 \
         -e IP6_NF_IPTABLES \
-        -e IP6_NF_NAT \
-        -e IP6_NF_TARGET_MASQUERADE \
+        -d IP6_NF_NAT \
         -e TUN \
         -e PPP \
         -e PPP_MPPE \
@@ -509,7 +507,7 @@ build_target() {
         PID_NS
         FAIR_GROUP_SCHED CFS_BANDWIDTH
         MACVLAN
-        NF_NAT_IPV6 IP6_NF_NAT IP6_NF_TARGET_MASQUERADE
+        NF_NAT_IPV6
     )
     for final_symbol in "${final_check[@]}"; do
         if grep -qx "CONFIG_${final_symbol}=y" "${OUT_DIR}/.config"; then
