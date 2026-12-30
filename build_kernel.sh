@@ -141,7 +141,7 @@ configure_droidspaces_non_gki() {
     local out_dir="$1"
     local missing=0 symbol
     local critical_configs=(
-        SYSCTL SYSVIPC POSIX_MQUEUE
+        SYSCTL POSIX_MQUEUE
         NAMESPACES PID_NS UTS_NS IPC_NS
         SECCOMP SECCOMP_FILTER
         CGROUPS CGROUP_DEVICE CGROUP_PIDS MEMCG CGROUP_SCHED
@@ -160,7 +160,7 @@ configure_droidspaces_non_gki() {
     echo "Enable official Droidspaces non-GKI kernel configuration..."
     scripts/config --file "${out_dir}/.config" \
         -e SYSCTL \
-        -e SYSVIPC \
+        -d SYSVIPC \
         -e POSIX_MQUEUE \
         -e NAMESPACES \
         -e PID_NS \
